@@ -12,6 +12,7 @@ type Command int
 const (
 	Exit Command = iota
 	CommandNotFound
+	ExecutableNotFound
 	Echo
 	Type
 )
@@ -46,6 +47,8 @@ func respond(cmd Command, input string) string {
 		return fmt.Sprintf("%s", input)
 	case Type:
 		return fmt.Sprintf("%s is a shell builtin", input)
+	case ExecutableNotFound:
+		return fmt.Sprintf("%s: not found", input)
 	default:
 		return fmt.Sprintf("%s: command not found", input)
 	}
@@ -64,7 +67,7 @@ func eval(input string) (Command, string) {
 		if next == "echo" || next == "exit" || next == "type" {
 			return Type, next
 		}
-		return CommandNotFound, next
+		return ExecutableNotFound, next
 	default:
 		return CommandNotFound, parts[0]
 	}
