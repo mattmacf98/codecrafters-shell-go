@@ -13,6 +13,7 @@ const (
 	Exit Command = iota
 	CommandNotFound
 	Echo
+	Type
 )
 
 func main() {
@@ -43,6 +44,8 @@ func respond(cmd Command, input string) string {
 		return ""
 	case Echo:
 		return fmt.Sprintf("%s", input)
+	case Type:
+		return fmt.Sprintf("%s is a shell builtin", input)
 	default:
 		return fmt.Sprintf("%s: command not found", input)
 	}
@@ -56,6 +59,12 @@ func eval(input string) (Command, string) {
 		return Exit, ""
 	case "echo":
 		return Echo, strings.Join(parts[1:], " ")
+	case "type":
+		next := parts[1]
+		if next == "echo" || next == "exit" {
+			return Type, next
+		}
+		return CommandNotFound, next
 	default:
 		return CommandNotFound, parts[0]
 	}
