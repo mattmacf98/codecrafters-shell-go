@@ -29,7 +29,7 @@ func (s *Shell) Run() {
 		cmd := s.eval(input)
 		output := s.respond(cmd)
 		if len(output) > 0 {
-			fmt.Println(output)
+			fmt.Print(output)
 		}
 	}
 }
@@ -63,17 +63,17 @@ func (s *Shell) respond(cmd Command) string {
 		os.Exit(0)
 		return ""
 	case Echo:
-		return fmt.Sprintf("%s", cmd.Data)
+		return fmt.Sprintf("%s\n", cmd.Data)
 	case BuiltinType:
-		return fmt.Sprintf("%s is a shell builtin", cmd.Data)
+		return fmt.Sprintf("%s is a shell builtin\n", cmd.Data)
 	case NonBuiltinType:
-		return fmt.Sprintf("%s is %s", cmd.Data.(map[string]string)["executable"], cmd.Data.(map[string]string)["fullPath"])
+		return fmt.Sprintf("%s is %s\n", cmd.Data.(map[string]string)["executable"], cmd.Data.(map[string]string)["fullPath"])
 	case ExecutableNotFound:
-		return fmt.Sprintf("%s: not found", cmd.Data)
+		return fmt.Sprintf("%s: not found\n", cmd.Data)
 	case Execute:
 		return s.execute(cmd.Data.(map[string]string)["executable"], cmd.Data.(map[string]string)["fullPath"], strings.Split(cmd.Data.(map[string]string)["args"], " "))
 	default:
-		return fmt.Sprintf("%s: command not found", cmd.Data)
+		return fmt.Sprintf("%s: command not found\n", cmd.Data)
 	}
 }
 
