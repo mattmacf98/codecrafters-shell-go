@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -67,6 +68,8 @@ func (s *Shell) respond(cmd Command) string {
 		return fmt.Sprintf("%s is %s", cmd.Data.(map[string]string)["executable"], cmd.Data.(map[string]string)["fullPath"])
 	case ExecutableNotFound:
 		return fmt.Sprintf("%s: not found", cmd.Data)
+	case Execute:
+		return s.execute(cmd.Data.(map[string]string)["fullPath"], strings.Split(cmd.Data.(map[string]string)["args"], " "))
 	default:
 		return fmt.Sprintf("%s: command not found", cmd.Data)
 	}
@@ -92,6 +95,19 @@ func (s *Shell) eval(input string) Command {
 		}
 		return Command{Type: ExecutableNotFound, Data: next}
 	default:
+		found_executable := s.findExecutable(parts[0])
+		if found_executable != nil {
+			return Command{Type: Execute, Data: map[string]string{"fullPath": *found_executable, "args": strings.Join(parts[1:], " ")}}
+		}
 		return Command{Type: CommandNotFound, Data: parts[0]}
 	}
+}
+
+func (s *Shell) execute(fullPath string, args []string) string {
+	cmd := exec.Command(fullPath, args...)
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Sprintf("error: %v", err)
+	}
+	return string(output)
 }

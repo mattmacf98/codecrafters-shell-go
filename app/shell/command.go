@@ -5,6 +5,7 @@ type CommandType int
 const (
 	Exit CommandType = iota
 	Echo
+	Execute
 	BuiltinType
 	NonBuiltinType
 	ExecutableNotFound
