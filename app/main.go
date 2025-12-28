@@ -1,14 +1,27 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
+	"os"
+	"strings"
 )
 
 func main() {
-	fmt.Print("$ ")
-	var input string
-	fmt.Scanln(&input)
+	for {
+		fmt.Print("$ ")
+		resp := eval()
+		fmt.Print(resp)
+	}
+}
 
-	fmt.Printf("%s: command not found\n", input)
-
+func eval() string {
+	reader := bufio.NewReader(os.Stdin)
+	input, err := reader.ReadString('\n')
+	if err != nil {
+		return fmt.Sprintf("error: %v\n", err)
+	}
+	input = strings.ReplaceAll(input, "\n", "")
+	input = strings.ReplaceAll(input, "\r", "")
+	return fmt.Sprintf("%s: command not found\n", input)
 }
