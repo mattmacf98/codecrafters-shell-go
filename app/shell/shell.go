@@ -97,14 +97,14 @@ func (s *Shell) eval(input string) Command {
 	default:
 		found_executable := s.findExecutable(parts[0])
 		if found_executable != nil {
-			return Command{Type: Execute, Data: map[string]string{"fullPath": *found_executable, "args": strings.Join(parts[1:], " ")}}
+			return Command{Type: Execute, Data: map[string]string{"executable": parts[0], "args": strings.Join(parts[1:], " ")}}
 		}
 		return Command{Type: CommandNotFound, Data: parts[0]}
 	}
 }
 
-func (s *Shell) execute(fullPath string, args []string) string {
-	cmd := exec.Command(fullPath, args...)
+func (s *Shell) execute(executable string, args []string) string {
+	cmd := exec.Command(executable, args...)
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		return fmt.Sprintf("error: %v", err)
