@@ -61,7 +61,7 @@ func eval(input string) (Command, string) {
 		return Echo, strings.Join(parts[1:], " ")
 	case "type":
 		next := parts[1]
-		if next == "echo" || next == "exit" {
+		if next == "echo" || next == "exit" || next == "type" {
 			return Type, next
 		}
 		return CommandNotFound, next
