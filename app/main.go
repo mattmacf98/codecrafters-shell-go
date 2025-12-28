@@ -42,9 +42,9 @@ func respond(cmd Command, input string) string {
 		os.Exit(0)
 		return ""
 	case Echo:
-		return input
+		return fmt.Sprintf("%s", input)
 	default:
-		return fmt.Sprintf("%s: command not found\n", input)
+		return fmt.Sprintf("%s: command not found", input)
 	}
 }
 
