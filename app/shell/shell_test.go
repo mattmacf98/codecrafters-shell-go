@@ -14,8 +14,8 @@ func TestCommandNotFound(t *testing.T) {
 	}
 	want := fmt.Sprintf("%s: command not found", input)
 	got := shell.respond(cmd)
-	if *got != want {
-		t.Errorf("expected %s, got %s", want, *got)
+	if got != want {
+		t.Errorf("expected %s, got %s", want, got)
 	}
 }
 
@@ -28,8 +28,8 @@ func TestEcho(t *testing.T) {
 	}
 	want := "hello world"
 	got := shell.respond(cmd)
-	if *got != want {
-		t.Errorf("expected %s, got %s", want, *got)
+	if got != want {
+		t.Errorf("expected %s, got %s", want, got)
 	}
 }
 
@@ -42,8 +42,8 @@ func TestType(t *testing.T) {
 	}
 	want := "echo is a shell builtin"
 	got := shell.respond(cmd)
-	if *got != want {
-		t.Errorf("expected %s, got %s", want, *got)
+	if got != want {
+		t.Errorf("expected %s, got %s", want, got)
 	}
 
 	input = "type not_a_command"
@@ -53,7 +53,7 @@ func TestType(t *testing.T) {
 	}
 	want = "not_a_command: not found"
 	got = shell.respond(cmd)
-	if *got != want {
-		t.Errorf("expected %s, got %s", want, *got)
+	if got != want {
+		t.Errorf("expected %s, got %s", want, got)
 	}
 }

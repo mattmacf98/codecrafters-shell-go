@@ -28,8 +28,8 @@ func (s *Shell) Run() {
 		input := s.readInput()
 		cmd := s.eval(input)
 		output := s.respond(cmd)
-		if output != nil {
-			fmt.Println(*output)
+		if len(output) > 0 {
+			fmt.Println(output)
 		}
 	}
 }
@@ -57,29 +57,23 @@ func (s *Shell) findExecutable(executable string) *string {
 	return nil
 }
 
-func (s *Shell) respond(cmd Command) *string {
+func (s *Shell) respond(cmd Command) string {
 	switch cmd.Type {
 	case Exit:
 		os.Exit(0)
-		return nil
+		return ""
 	case Echo:
-		output := fmt.Sprintf("%s", cmd.Data)
-		return &output
+		return fmt.Sprintf("%s", cmd.Data)
 	case BuiltinType:
-		output := fmt.Sprintf("%s is a shell builtin", cmd.Data)
-		return &output
+		return fmt.Sprintf("%s is a shell builtin", cmd.Data)
 	case NonBuiltinType:
-		output := fmt.Sprintf("%s is %s", cmd.Data.(map[string]string)["executable"], cmd.Data.(map[string]string)["fullPath"])
-		return &output
+		return fmt.Sprintf("%s is %s", cmd.Data.(map[string]string)["executable"], cmd.Data.(map[string]string)["fullPath"])
 	case ExecutableNotFound:
-		output := fmt.Sprintf("%s: not found", cmd.Data)
-		return &output
+		return fmt.Sprintf("%s: not found", cmd.Data)
 	case Execute:
-		s.execute(cmd.Data.(map[string]string)["executable"], cmd.Data.(map[string]string)["fullPath"], strings.Split(cmd.Data.(map[string]string)["args"], " "))
-		return nil
+		return s.execute(cmd.Data.(map[string]string)["executable"], cmd.Data.(map[string]string)["fullPath"], strings.Split(cmd.Data.(map[string]string)["args"], " "))
 	default:
-		output := fmt.Sprintf("%s: command not found", cmd.Data)
-		return &output
+		return fmt.Sprintf("%s: command not found", cmd.Data)
 	}
 }
 
@@ -111,14 +105,13 @@ func (s *Shell) eval(input string) Command {
 	}
 }
 
-func (s *Shell) execute(executable string, fullPath string, args []string) *string {
+func (s *Shell) execute(executable string, fullPath string, args []string) string {
 	cmd := exec.Command(fullPath, args...)
 	cmd.Args[0] = executable
 	output, err := cmd.CombinedOutput()
 	if err != nil {
-		result := fmt.Sprintf("error: %v", err)
-		return &result
+		return fmt.Sprintf("error: %v", err)
+
 	}
-	result := fmt.Sprintf("%s", output)
-	return &result
+	return fmt.Sprintf("%s", output)
 }
