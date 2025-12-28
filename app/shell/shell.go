@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-var builtins = []string{"exit", "echo", "type"}
+var builtins = []string{"exit", "echo", "type", "pwd"}
 
 type Shell struct {
 	paths []string
@@ -64,6 +64,9 @@ func (s *Shell) respond(cmd Command) string {
 		return ""
 	case Echo:
 		return fmt.Sprintf("%s\n", cmd.Data)
+	case Pwd:
+		dir, _ := os.Getwd()
+		return fmt.Sprintf("%s\n", dir)
 	case BuiltinType:
 		return fmt.Sprintf("%s is a shell builtin\n", cmd.Data)
 	case NonBuiltinType:
@@ -85,6 +88,8 @@ func (s *Shell) eval(input string) Command {
 		return Command{Type: Exit, Data: nil}
 	case "echo":
 		return Command{Type: Echo, Data: strings.Join(parts[1:], " ")}
+	case "pwd":
+		return Command{Type: Pwd, Data: nil}
 	case "type":
 		next := parts[1]
 		if slices.Contains(builtins, next) {
