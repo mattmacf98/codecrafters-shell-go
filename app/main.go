@@ -12,31 +12,51 @@ type Command int
 const (
 	Exit Command = iota
 	CommandNotFound
+	Echo
 )
 
 func main() {
 	for {
 		fmt.Print("$ ")
-		cmd, resp := eval()
-		if cmd == Exit {
-			break
-		}
-		fmt.Print(resp)
+		input := readInput()
+		cmd, parsedInput := eval(input)
+		output := respond(cmd, parsedInput)
+		fmt.Println(output)
 	}
 }
 
-func eval() (Command, string) {
+func readInput() string {
 	reader := bufio.NewReader(os.Stdin)
 	input, err := reader.ReadString('\n')
 	if err != nil {
-		return CommandNotFound, fmt.Sprintf("error: %v\n", err)
+		return fmt.Sprintf("error: %v\n", err)
 	}
 	input = strings.ReplaceAll(input, "\n", "")
 	input = strings.ReplaceAll(input, "\r", "")
+	return input
+}
 
-	if input == "exit" {
-		return Exit, ""
+func respond(cmd Command, input string) string {
+	switch cmd {
+	case Exit:
+		os.Exit(0)
+		return ""
+	case Echo:
+		return input
+	default:
+		return fmt.Sprintf("%s: command not found\n", input)
 	}
+}
 
-	return CommandNotFound, fmt.Sprintf("%s: command not found\n", input)
+func eval(input string) (Command, string) {
+	parts := strings.Split(input, " ")
+
+	switch parts[0] {
+	case "exit":
+		return Exit, ""
+	case "echo":
+		return Echo, strings.Join(parts[1:], " ")
+	default:
+		return CommandNotFound, parts[0]
+	}
 }
