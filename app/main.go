@@ -7,21 +7,36 @@ import (
 	"strings"
 )
 
+type Command int
+
+const (
+	Exit Command = iota
+	CommandNotFound
+)
+
 func main() {
 	for {
 		fmt.Print("$ ")
-		resp := eval()
+		cmd, resp := eval()
+		if cmd == Exit {
+			break
+		}
 		fmt.Print(resp)
 	}
 }
 
-func eval() string {
+func eval() (Command, string) {
 	reader := bufio.NewReader(os.Stdin)
 	input, err := reader.ReadString('\n')
 	if err != nil {
-		return fmt.Sprintf("error: %v\n", err)
+		return CommandNotFound, fmt.Sprintf("error: %v\n", err)
 	}
 	input = strings.ReplaceAll(input, "\n", "")
 	input = strings.ReplaceAll(input, "\r", "")
-	return fmt.Sprintf("%s: command not found\n", input)
+
+	if input == "exit" {
+		return Exit, ""
+	}
+
+	return CommandNotFound, fmt.Sprintf("%s: command not found\n", input)
 }
