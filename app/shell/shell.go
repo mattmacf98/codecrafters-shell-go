@@ -111,8 +111,14 @@ func (s *Shell) eval(input string) Command {
 	}
 }
 
-func (s *Shell) execute(executable string, fullPath string, args []string) {
+func (s *Shell) execute(executable string, fullPath string, args []string) *string {
 	cmd := exec.Command(fullPath, args...)
 	cmd.Args[0] = executable
-	cmd.Run()
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		result := fmt.Sprintf("error: %v", err)
+		return &result
+	}
+	result := fmt.Sprintf("%s", output)
+	return &result
 }
