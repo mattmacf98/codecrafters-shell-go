@@ -24,10 +24,7 @@ func (c *GenericCommand) Execute() string {
 	}
 	cmd := exec.Command(*c.FullPath, c.Args...)
 	cmd.Args[0] = c.Executable
-	output, err := cmd.CombinedOutput()
-	if err != nil {
-		return fmt.Sprintf("error: %v", err)
-
-	}
+	fmt.Println("executing command", c.Executable, c.Args)
+	output, _ := cmd.CombinedOutput()
 	return fmt.Sprintf("%s", output)
 }
