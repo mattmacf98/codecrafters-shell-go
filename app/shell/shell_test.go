@@ -8,7 +8,7 @@ import (
 func TestCommandNotFound(t *testing.T) {
 	input := "not_a_command"
 	shell := NewShell()
-	output := shell.eval(input)
+	output := shell.eval([]string{input})
 	want := fmt.Sprintf("%s: command not found\n", input)
 	if output != want {
 		t.Errorf("expected %s, got %s", want, output)
@@ -16,7 +16,7 @@ func TestCommandNotFound(t *testing.T) {
 }
 
 func TestEcho(t *testing.T) {
-	input := "echo hello world"
+	input := []string{"echo", "hello", "world"}
 	shell := NewShell()
 	output := shell.eval(input)
 	want := "hello world\n"
@@ -27,14 +27,14 @@ func TestEcho(t *testing.T) {
 
 func TestType(t *testing.T) {
 	shell := NewShell()
-	input := "type echo"
+	input := []string{"type", "echo"}
 	output := shell.eval(input)
 	want := "echo is a shell builtin\n"
 	if output != want {
 		t.Errorf("expected %s, got %s", want, output)
 	}
 
-	input = "type not_a_command"
+	input = []string{"type", "not_a_command"}
 	output = shell.eval(input)
 	want = "not_a_command: not found\n"
 	if output != want {

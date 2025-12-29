@@ -10,8 +10,6 @@ import (
 	"github.com/codecrafters-io/shell-starter-go/app/command"
 )
 
-var builtins = []string{"exit", "echo", "type", "pwd"}
-
 type Shell struct {
 }
 
@@ -30,11 +28,11 @@ func (s *Shell) Run() {
 	}
 }
 
-func (s *Shell) readInput() string {
+func (s *Shell) readInput() []string {
 	reader := bufio.NewReader(os.Stdin)
 	input, err := reader.ReadString('\n')
 	if err != nil {
-		return fmt.Sprintf("error: %v\n", err)
+		return []string{}
 	}
 	input = strings.ReplaceAll(input, "\n", "")
 	input = strings.ReplaceAll(input, "\r", "")
@@ -57,25 +55,23 @@ func (s *Shell) readInput() string {
 	if currentPart != "" {
 		resultInputParts = append(resultInputParts, currentPart)
 	}
-
-	return strings.Join(resultInputParts, " ")
+	return resultInputParts
 }
 
-func (s *Shell) eval(input string) string {
-	parts := strings.Split(input, " ")
+func (s *Shell) eval(tokens []string) string {
 
-	switch parts[0] {
+	switch tokens[0] {
 	case "exit":
 		return command.NewExitCommand().Execute()
 	case "echo":
-		return command.NewEchoCommand(strings.Join(parts[1:], " ")).Execute()
+		return command.NewEchoCommand(strings.Join(tokens[1:], " ")).Execute()
 	case "pwd":
 		return command.NewPwdCommand().Execute()
 	case "type":
-		return command.NewTypeCommand(parts[1]).Execute()
+		return command.NewTypeCommand(tokens[1]).Execute()
 	case "cd":
-		return command.NewCdCommand(parts[1]).Execute()
+		return command.NewCdCommand(tokens[1]).Execute()
 	default:
-		return command.NewGenericCommand(parts[0], parts[1:]).Execute()
+		return command.NewGenericCommand(tokens[0], tokens[1:]).Execute()
 	}
 }
