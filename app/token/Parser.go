@@ -14,6 +14,8 @@ const (
 
 type TokenParser struct {
 	tokens       []Token
+	input        string
+	cursor       int
 	currentToken string
 	currentState ParseState
 }
@@ -23,13 +25,14 @@ func (p *TokenParser) GetTokens() []Token {
 }
 
 func NewTokenParser(input string) *TokenParser {
-	tokenParser := &TokenParser{tokens: []Token{}}
+	tokenParser := &TokenParser{tokens: []Token{}, input: input, cursor: 0, currentToken: "", currentState: NORMAL}
 	tokenParser.parse(input)
 	return tokenParser
 }
 
 func (p *TokenParser) parse(input string) {
-	for _, char := range input {
+	for p.cursor < len(input) {
+		char := rune(p.input[p.cursor])
 		switch p.currentState {
 		case NORMAL:
 			p.handleNormalState(char)
@@ -38,6 +41,7 @@ func (p *TokenParser) parse(input string) {
 		case DOUBLE_QUOTED:
 			p.handleDoubleQuotedState(char)
 		}
+		p.cursor++
 	}
 
 	if len(p.currentToken) > 0 {
@@ -52,6 +56,11 @@ func (p *TokenParser) handleNormalState(char rune) {
 	} else if char == '"' {
 		p.currentState = DOUBLE_QUOTED
 	} else if !unicode.IsSpace(char) {
+		if char == '\\' {
+			p.currentToken += string(p.input[p.cursor+1])
+			p.cursor++
+			return
+		}
 		p.currentToken += string(char)
 	} else if unicode.IsSpace(char) && len(p.currentToken) > 0 {
 		p.tokens = append(p.tokens, Token(p.currentToken))
