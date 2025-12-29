@@ -71,8 +71,6 @@ func (p *TokenParser) handleNormalState(char rune) {
 func (p *TokenParser) handleQuotedState(char rune) {
 	if char == '\'' {
 		p.currentState = NORMAL
-	} else if char == '"' {
-		panic("double quote in quoted state")
 	} else {
 		p.currentToken += string(char)
 	}
