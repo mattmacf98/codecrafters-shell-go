@@ -28,11 +28,11 @@ func (s *Shell) Run() {
 	}
 }
 
-func (s *Shell) readInput() []token.Token {
+func (s *Shell) readInput() []string {
 	reader := bufio.NewReader(os.Stdin)
 	input, err := reader.ReadString('\n')
 	if err != nil {
-		return []token.Token{}
+		return []string{}
 	}
 	input = strings.ReplaceAll(input, "\n", "")
 	input = strings.ReplaceAll(input, "\r", "")
@@ -41,7 +41,7 @@ func (s *Shell) readInput() []token.Token {
 	return tokenParser.GetTokens()
 }
 
-func (s *Shell) eval(tokens []token.Token) string {
+func (s *Shell) eval(tokens []string) string {
 
 	switch tokens[0] {
 	case "exit":
