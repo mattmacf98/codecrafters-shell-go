@@ -52,6 +52,8 @@ func (s *Shell) eval(input string) string {
 		return command.NewPwdCommand().Execute()
 	case "type":
 		return command.NewTypeCommand(parts[1]).Execute()
+	case "cd":
+		return command.NewCdCommand(parts[1]).Execute()
 	default:
 		return command.NewGenericCommand(parts[0], parts[1:]).Execute()
 	}
