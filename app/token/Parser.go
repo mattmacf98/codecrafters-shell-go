@@ -80,6 +80,14 @@ func (p *TokenParser) handleDoubleQuotedState(char rune) {
 	if char == '"' {
 		p.currentState = NORMAL
 	} else {
+		if char == '\\' {
+			nextChar := rune(p.input[p.cursor+1])
+			if nextChar == '\\' || nextChar == '"' {
+				p.currentToken += string(nextChar)
+				p.cursor++
+				return
+			}
+		}
 		p.currentToken += string(char)
 	}
 }
