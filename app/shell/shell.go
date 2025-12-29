@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 	"strings"
-	"unicode"
 
 	"github.com/codecrafters-io/shell-starter-go/app/command"
+	"github.com/codecrafters-io/shell-starter-go/app/token"
 )
 
 type Shell struct {
@@ -28,37 +28,20 @@ func (s *Shell) Run() {
 	}
 }
 
-func (s *Shell) readInput() []string {
+func (s *Shell) readInput() []token.Token {
 	reader := bufio.NewReader(os.Stdin)
 	input, err := reader.ReadString('\n')
 	if err != nil {
-		return []string{}
+		return []token.Token{}
 	}
 	input = strings.ReplaceAll(input, "\n", "")
 	input = strings.ReplaceAll(input, "\r", "")
 
-	resultInputParts := []string{}
-	currentPart := ""
-	inQuote := false
-	for _, char := range input {
-		if char == '\'' {
-			inQuote = !inQuote
-		} else if !unicode.IsSpace(char) || inQuote {
-			currentPart += string(char)
-		} else {
-			if len(currentPart) > 0 {
-				resultInputParts = append(resultInputParts, currentPart)
-			}
-			currentPart = ""
-		}
-	}
-	if currentPart != "" {
-		resultInputParts = append(resultInputParts, currentPart)
-	}
-	return resultInputParts
+	tokenParser := token.NewTokenParser(input)
+	return tokenParser.GetTokens()
 }
 
-func (s *Shell) eval(tokens []string) string {
+func (s *Shell) eval(tokens []token.Token) string {
 
 	switch tokens[0] {
 	case "exit":
