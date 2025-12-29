@@ -19,6 +19,29 @@ func FindExecutable(executable string) *string {
 	return nil
 }
 
+func GetPaths() []string {
+	return strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
+}
+
+func GetExecutablesInPath(path string) []string {
+	executables := []string{}
+	files, err := os.ReadDir(path)
+	if err != nil {
+		return []string{}
+	}
+	for _, file := range files {
+		if file.IsDir() {
+			continue
+		}
+		if info, err := os.Stat(filepath.Join(path, file.Name())); err == nil {
+			if info.Mode().IsRegular() && info.Mode().Perm()&0111 != 0 {
+				executables = append(executables, file.Name())
+			}
+		}
+	}
+	return executables
+}
+
 func GetHomeDirectory() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
