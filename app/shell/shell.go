@@ -42,32 +42,46 @@ func (s *Shell) readInput() []token.Token {
 }
 
 func (s *Shell) eval(tokens []token.Token) string {
-	firstContent := ""
-	secondContent := ""
-	restContents := []string{}
-	for i, token := range tokens {
-		if i == 0 {
-			firstContent = token.Content
-		} else {
-			if i == 1 {
-				secondContent = token.Content
-			}
-			restContents = append(restContents, token.Content)
+	commandToken := tokens[0]
+	argTokens := tokens[1:]
+
+	redirectIndex := -1
+	for i, tok := range tokens {
+		if tok.Type == token.STD_OUT_REDIRECT {
+			redirectIndex = i
+			break
 		}
 	}
 
-	switch firstContent {
-	case "exit":
-		return command.NewExitCommand().Execute()
-	case "echo":
-		return command.NewEchoCommand(strings.Join(restContents, " ")).Execute()
-	case "pwd":
-		return command.NewPwdCommand().Execute()
-	case "type":
-		return command.NewTypeCommand(secondContent).Execute()
-	case "cd":
-		return command.NewCdCommand(secondContent).Execute()
-	default:
-		return command.NewGenericCommand(firstContent, restContents).Execute()
+	var redirectPathToken *token.Token = nil
+	if redirectIndex != -1 {
+		redirectPathToken = &tokens[redirectIndex+1]
+		argTokens = tokens[1:redirectIndex]
 	}
+
+	var result command.CommandResult
+	switch commandToken.Content {
+	case "exit":
+		result = command.NewExitCommand().Execute()
+	case "echo":
+		result = command.NewEchoCommand(argTokens).Execute()
+	case "pwd":
+		result = command.NewPwdCommand().Execute()
+	case "type":
+		result = command.NewTypeCommand(argTokens).Execute()
+	case "cd":
+		result = command.NewCdCommand(argTokens).Execute()
+	default:
+		result = command.NewGenericCommand(commandToken.Content, argTokens).Execute()
+	}
+
+	combinedOutput := ""
+	if redirectPathToken != nil {
+		os.WriteFile(redirectPathToken.Content, []byte(result.StdOut), 0644)
+	} else {
+		combinedOutput = result.StdOut
+	}
+
+	combinedOutput += result.StdErr
+	return combinedOutput
 }

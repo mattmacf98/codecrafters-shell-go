@@ -12,7 +12,7 @@ func NewPwdCommand() *PwdCommand {
 	return &PwdCommand{}
 }
 
-func (c *PwdCommand) Execute() string {
+func (c *PwdCommand) Execute() CommandResult {
 	dir, _ := os.Getwd()
-	return fmt.Sprintf("%s\n", dir)
+	return CommandResult{StdOut: fmt.Sprintf("%s\n", dir)}
 }

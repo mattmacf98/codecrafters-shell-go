@@ -9,7 +9,7 @@ func NewExitCommand() *ExitCommand {
 	return &ExitCommand{}
 }
 
-func (c *ExitCommand) Execute() string {
+func (c *ExitCommand) Execute() CommandResult {
 	os.Exit(0)
-	return ""
+	return CommandResult{}
 }

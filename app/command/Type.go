@@ -4,26 +4,28 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/codecrafters-io/shell-starter-go/app/token"
 	"github.com/codecrafters-io/shell-starter-go/app/utils"
 )
 
 type TypeCommand struct {
-	Command string
+	argsTokens []token.Token
 }
 
-func NewTypeCommand(command string) *TypeCommand {
-	return &TypeCommand{Command: command}
+func NewTypeCommand(argsTokens []token.Token) *TypeCommand {
+	return &TypeCommand{argsTokens: argsTokens}
 }
 
-func (c *TypeCommand) Execute() string {
-	if slices.Contains(builtinCommands, c.Command) {
-		return fmt.Sprintf("%s is a shell builtin\n", c.Command)
+func (c *TypeCommand) Execute() CommandResult {
+	commandToken := c.argsTokens[0]
+	if slices.Contains(builtinCommands, commandToken.Content) {
+		return CommandResult{StdOut: fmt.Sprintf("%s is a shell builtin\n", commandToken.Content)}
 	} else {
-		fullPath := utils.FindExecutable(c.Command)
+		fullPath := utils.FindExecutable(commandToken.Content)
 		if fullPath != nil {
-			return fmt.Sprintf("%s is %s\n", c.Command, *fullPath)
+			return CommandResult{StdOut: fmt.Sprintf("%s is %s\n", commandToken.Content, *fullPath)}
 		} else {
-			return fmt.Sprintf("%s: not found\n", c.Command)
+			return CommandResult{StdErr: fmt.Sprintf("%s: not found\n", commandToken.Content)}
 		}
 	}
 }

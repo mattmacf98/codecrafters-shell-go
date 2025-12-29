@@ -77,7 +77,11 @@ func (p *TokenParser) handleNormalState(char rune) {
 		}
 		p.currentToken += string(char)
 	} else if unicode.IsSpace(char) && len(p.currentToken) > 0 {
-		p.tokens = append(p.tokens, NewTokenItem(p.currentToken, TEXT))
+		if p.currentToken == ">" || p.currentToken == "1>" {
+			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, STD_OUT_REDIRECT))
+		} else {
+			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, TEXT))
+		}
 		p.currentToken = ""
 	}
 }
