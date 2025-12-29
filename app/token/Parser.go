@@ -7,6 +7,7 @@ type TokenType int
 const (
 	TEXT TokenType = iota
 	STD_OUT_REDIRECT
+	STD_ERR_REDIRECT
 )
 
 type Token struct {
@@ -77,9 +78,14 @@ func (p *TokenParser) handleNormalState(char rune) {
 		}
 		p.currentToken += string(char)
 	} else if unicode.IsSpace(char) && len(p.currentToken) > 0 {
-		if p.currentToken == ">" || p.currentToken == "1>" {
+		switch p.currentToken {
+		case ">":
 			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, STD_OUT_REDIRECT))
-		} else {
+		case "1>":
+			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, STD_OUT_REDIRECT))
+		case "2>":
+			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, STD_ERR_REDIRECT))
+		default:
 			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, TEXT))
 		}
 		p.currentToken = ""

@@ -45,18 +45,26 @@ func (s *Shell) eval(tokens []token.Token) string {
 	commandToken := tokens[0]
 	argTokens := tokens[1:]
 
-	redirectIndex := -1
+	stdOutRedirectIndex := -1
+	stdErrRedirectIndex := -1
 	for i, tok := range tokens {
-		if tok.Type == token.STD_OUT_REDIRECT {
-			redirectIndex = i
-			break
+		switch tok.Type {
+		case token.STD_OUT_REDIRECT:
+			stdOutRedirectIndex = i
+		case token.STD_ERR_REDIRECT:
+			stdErrRedirectIndex = i
 		}
 	}
 
-	var redirectPathToken *token.Token = nil
-	if redirectIndex != -1 {
-		redirectPathToken = &tokens[redirectIndex+1]
-		argTokens = tokens[1:redirectIndex]
+	var stdOutRedirectPathToken *token.Token = nil
+	var stdErrRedirectPathToken *token.Token = nil
+	if stdOutRedirectIndex != -1 {
+		stdOutRedirectPathToken = &tokens[stdOutRedirectIndex+1]
+		argTokens = tokens[1:stdOutRedirectIndex]
+	}
+	if stdErrRedirectIndex != -1 {
+		stdErrRedirectPathToken = &tokens[stdErrRedirectIndex+1]
+		argTokens = tokens[1:stdErrRedirectIndex]
 	}
 
 	var result command.CommandResult
@@ -76,12 +84,17 @@ func (s *Shell) eval(tokens []token.Token) string {
 	}
 
 	combinedOutput := ""
-	if redirectPathToken != nil {
-		os.WriteFile(redirectPathToken.Content, []byte(result.StdOut), 0644)
+	if stdOutRedirectPathToken != nil {
+		os.WriteFile(stdOutRedirectPathToken.Content, []byte(result.StdOut), 0644)
 	} else {
 		combinedOutput = result.StdOut
 	}
 
-	combinedOutput += result.StdErr
+	if stdErrRedirectPathToken != nil {
+		os.WriteFile(stdErrRedirectPathToken.Content, []byte(result.StdErr), 0644)
+	} else {
+		combinedOutput += result.StdErr
+	}
+
 	return combinedOutput
 }
