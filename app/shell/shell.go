@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"unicode"
 
 	"github.com/codecrafters-io/shell-starter-go/app/command"
 )
@@ -37,7 +38,27 @@ func (s *Shell) readInput() string {
 	}
 	input = strings.ReplaceAll(input, "\n", "")
 	input = strings.ReplaceAll(input, "\r", "")
-	return input
+
+	resultInputParts := []string{}
+	currentPart := ""
+	inQuote := false
+	for _, char := range input {
+		if char == '\'' {
+			inQuote = !inQuote
+		} else if !unicode.IsSpace(char) || inQuote {
+			currentPart += string(char)
+		} else {
+			if len(currentPart) > 0 {
+				resultInputParts = append(resultInputParts, currentPart)
+			}
+			currentPart = ""
+		}
+	}
+	if currentPart != "" {
+		resultInputParts = append(resultInputParts, currentPart)
+	}
+
+	return strings.Join(resultInputParts, " ")
 }
 
 func (s *Shell) eval(input string) string {
