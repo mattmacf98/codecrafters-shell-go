@@ -2,6 +2,7 @@ package io
 
 import (
 	"os"
+	"sort"
 	"strings"
 
 	"golang.org/x/term"
@@ -14,13 +15,23 @@ var builtinCommands = []string{"exit", "echo"}
 type InputReader struct {
 	//TODO: make this a trie for faster autocomplete
 	autocompleteCommands []string
+	lastStdout           []byte
 }
 
 func NewInputReader() *InputReader {
 	executablePaths := utils.GetPaths()
-	executableCommands := builtinCommands
+	executableSet := make(map[string]struct{})
+	for _, cmd := range builtinCommands {
+		executableSet[cmd] = struct{}{}
+	}
 	for _, path := range executablePaths {
-		executableCommands = append(executableCommands, utils.GetExecutablesInPath(path)...)
+		for _, exe := range utils.GetExecutablesInPath(path) {
+			executableSet[exe] = struct{}{}
+		}
+	}
+	executableCommands := make([]string, 0, len(executableSet))
+	for exe := range executableSet {
+		executableCommands = append(executableCommands, exe)
 	}
 
 	return &InputReader{autocompleteCommands: executableCommands}
@@ -44,30 +55,44 @@ inputLoop:
 		switch b[0] {
 		// backspace
 		case '\x7f':
-			os.Stdout.Write([]byte("\b \b"))
+			r.writeToStdout([]byte("\b \b"))
 			// fix Out of boundary bug
 			input = input[:len(input)-1]
 			b[0] = 0
 		// enter
 		case '\r', '\n':
-			os.Stdout.Write([]byte("\r\n"))
+			r.writeToStdout([]byte("\r\n"))
 			break inputLoop
 		// ctrl+c
 		case '\x03':
 			os.Exit(1)
 		case '\t':
+			autocompleteCandidates := []string{}
 			for _, key := range r.autocompleteCommands {
 				if strings.HasPrefix(key, input) {
-					strings.Index(key, input)
-					os.Stdout.Write([]byte(key[len(input):] + " "))
-					input = key + " "
-					b[0] = 0
-					break
+					autocompleteCandidates = append(autocompleteCandidates, key)
 				}
 			}
-			os.Stdout.Write([]byte("\x07"))
+
+			if len(autocompleteCandidates) == 1 {
+				r.writeToStdout([]byte(autocompleteCandidates[0][len(input):] + " "))
+				input = autocompleteCandidates[0] + " "
+			}
+
+			sort.Strings(autocompleteCandidates)
+
+			b[0] = 0
+			if len(r.lastStdout) > 0 && r.lastStdout[0] == '\x07' {
+				commandsMessage := strings.TrimSpace(strings.Join(autocompleteCandidates, "  "))
+				r.writeToStdout([]byte("\r\n"))
+				r.writeToStdout([]byte(commandsMessage))
+				r.writeToStdout([]byte("\r\n"))
+				r.writeToStdout([]byte("$ " + strings.TrimSpace(input)))
+			} else {
+				r.writeToStdout([]byte("\x07"))
+			}
 		default:
-			os.Stdout.Write(b)
+			r.writeToStdout(b)
 		}
 
 		if b[0] != 0 {
@@ -79,4 +104,9 @@ inputLoop:
 	input = strings.ReplaceAll(input, "\r", "")
 
 	return input
+}
+
+func (r *InputReader) writeToStdout(content []byte) {
+	r.lastStdout = content
+	os.Stdout.Write(content)
 }
