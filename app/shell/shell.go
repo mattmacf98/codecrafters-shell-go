@@ -28,11 +28,11 @@ func (s *Shell) Run() {
 	}
 }
 
-func (s *Shell) readInput() []string {
+func (s *Shell) readInput() []token.Token {
 	reader := bufio.NewReader(os.Stdin)
 	input, err := reader.ReadString('\n')
 	if err != nil {
-		return []string{}
+		return []token.Token{}
 	}
 	input = strings.ReplaceAll(input, "\n", "")
 	input = strings.ReplaceAll(input, "\r", "")
@@ -41,20 +41,33 @@ func (s *Shell) readInput() []string {
 	return tokenParser.GetTokens()
 }
 
-func (s *Shell) eval(tokens []string) string {
+func (s *Shell) eval(tokens []token.Token) string {
+	firstContent := ""
+	secondContent := ""
+	restContents := []string{}
+	for i, token := range tokens {
+		if i == 0 {
+			firstContent = token.Content
+		} else {
+			if i == 1 {
+				secondContent = token.Content
+			}
+			restContents = append(restContents, token.Content)
+		}
+	}
 
-	switch tokens[0] {
+	switch firstContent {
 	case "exit":
 		return command.NewExitCommand().Execute()
 	case "echo":
-		return command.NewEchoCommand(strings.Join(tokens[1:], " ")).Execute()
+		return command.NewEchoCommand(strings.Join(restContents, " ")).Execute()
 	case "pwd":
 		return command.NewPwdCommand().Execute()
 	case "type":
-		return command.NewTypeCommand(tokens[1]).Execute()
+		return command.NewTypeCommand(secondContent).Execute()
 	case "cd":
-		return command.NewCdCommand(tokens[1]).Execute()
+		return command.NewCdCommand(secondContent).Execute()
 	default:
-		return command.NewGenericCommand(tokens[0], tokens[1:]).Execute()
+		return command.NewGenericCommand(firstContent, restContents).Execute()
 	}
 }

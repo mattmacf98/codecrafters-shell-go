@@ -2,7 +2,21 @@ package token
 
 import "unicode"
 
-type Token = string
+type TokenType int
+
+const (
+	TEXT TokenType = iota
+	STD_OUT_REDIRECT
+)
+
+type Token struct {
+	Content string
+	Type    TokenType
+}
+
+func NewTokenItem(content string, typ TokenType) Token {
+	return Token{Content: content, Type: typ}
+}
 
 type ParseState int
 
@@ -45,7 +59,7 @@ func (p *TokenParser) parse(input string) {
 	}
 
 	if len(p.currentToken) > 0 {
-		p.tokens = append(p.tokens, Token(p.currentToken))
+		p.tokens = append(p.tokens, NewTokenItem(p.currentToken, TEXT))
 		p.currentToken = ""
 	}
 }
@@ -63,7 +77,7 @@ func (p *TokenParser) handleNormalState(char rune) {
 		}
 		p.currentToken += string(char)
 	} else if unicode.IsSpace(char) && len(p.currentToken) > 0 {
-		p.tokens = append(p.tokens, Token(p.currentToken))
+		p.tokens = append(p.tokens, NewTokenItem(p.currentToken, TEXT))
 		p.currentToken = ""
 	}
 }
