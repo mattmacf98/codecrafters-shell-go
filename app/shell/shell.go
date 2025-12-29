@@ -47,17 +47,25 @@ func (s *Shell) eval(tokens []token.Token) string {
 
 	stdOutRedirectIndex := -1
 	stdErrRedirectIndex := -1
+	stdOutAppendIndex := -1
+	stdErrAppendIndex := -1
 	for i, tok := range tokens {
 		switch tok.Type {
 		case token.STD_OUT_REDIRECT:
 			stdOutRedirectIndex = i
 		case token.STD_ERR_REDIRECT:
 			stdErrRedirectIndex = i
+		case token.STD_OUT_APPEND:
+			stdOutAppendIndex = i
+		case token.STD_ERR_APPEND:
+			stdErrAppendIndex = i
 		}
 	}
 
 	var stdOutRedirectPathToken *token.Token = nil
 	var stdErrRedirectPathToken *token.Token = nil
+	var stdOutAppendPathToken *token.Token = nil
+	var stdErrAppendPathToken *token.Token = nil
 	if stdOutRedirectIndex != -1 {
 		stdOutRedirectPathToken = &tokens[stdOutRedirectIndex+1]
 		argTokens = tokens[1:stdOutRedirectIndex]
@@ -65,6 +73,14 @@ func (s *Shell) eval(tokens []token.Token) string {
 	if stdErrRedirectIndex != -1 {
 		stdErrRedirectPathToken = &tokens[stdErrRedirectIndex+1]
 		argTokens = tokens[1:stdErrRedirectIndex]
+	}
+	if stdOutAppendIndex != -1 {
+		stdOutAppendPathToken = &tokens[stdOutAppendIndex+1]
+		argTokens = tokens[1:stdOutAppendIndex]
+	}
+	if stdErrAppendIndex != -1 {
+		stdErrAppendPathToken = &tokens[stdErrAppendIndex+1]
+		argTokens = tokens[1:stdErrAppendIndex]
 	}
 
 	var result command.CommandResult
@@ -86,12 +102,26 @@ func (s *Shell) eval(tokens []token.Token) string {
 	combinedOutput := ""
 	if stdOutRedirectPathToken != nil {
 		os.WriteFile(stdOutRedirectPathToken.Content, []byte(result.StdOut), 0644)
+	} else if stdOutAppendPathToken != nil {
+		content, err := os.ReadFile(stdOutAppendPathToken.Content)
+		if err != nil {
+			os.WriteFile(stdOutAppendPathToken.Content, []byte(result.StdOut), 0644)
+		} else {
+			os.WriteFile(stdOutAppendPathToken.Content, []byte(string(content)+result.StdOut), 0644)
+		}
 	} else {
 		combinedOutput = result.StdOut
 	}
 
 	if stdErrRedirectPathToken != nil {
 		os.WriteFile(stdErrRedirectPathToken.Content, []byte(result.StdErr), 0644)
+	} else if stdErrAppendPathToken != nil {
+		content, err := os.ReadFile(stdErrAppendPathToken.Content)
+		if err != nil {
+			os.WriteFile(stdErrAppendPathToken.Content, []byte(result.StdErr), 0644)
+		} else {
+			os.WriteFile(stdErrAppendPathToken.Content, []byte(string(content)+result.StdErr), 0644)
+		}
 	} else {
 		combinedOutput += result.StdErr
 	}

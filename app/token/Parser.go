@@ -8,6 +8,8 @@ const (
 	TEXT TokenType = iota
 	STD_OUT_REDIRECT
 	STD_ERR_REDIRECT
+	STD_OUT_APPEND
+	STD_ERR_APPEND
 )
 
 type Token struct {
@@ -85,6 +87,12 @@ func (p *TokenParser) handleNormalState(char rune) {
 			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, STD_OUT_REDIRECT))
 		case "2>":
 			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, STD_ERR_REDIRECT))
+		case ">>":
+			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, STD_OUT_APPEND))
+		case "1>>":
+			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, STD_OUT_APPEND))
+		case "2>>":
+			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, STD_ERR_APPEND))
 		default:
 			p.tokens = append(p.tokens, NewTokenItem(p.currentToken, TEXT))
 		}
