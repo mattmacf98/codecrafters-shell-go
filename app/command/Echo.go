@@ -4,14 +4,14 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/codecrafters-io/shell-starter-go/app/token"
+	"github.com/codecrafters-io/shell-starter-go/app/parser"
 )
 
 type EchoCommand struct {
-	Messages []token.Token
+	Messages []parser.Token
 }
 
-func NewEchoCommand(messages []token.Token) *EchoCommand {
+func NewEchoCommand(messages []parser.Token) *EchoCommand {
 	return &EchoCommand{Messages: messages}
 }
 

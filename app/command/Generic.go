@@ -5,17 +5,17 @@ import (
 	"io"
 	"os/exec"
 
-	"github.com/codecrafters-io/shell-starter-go/app/token"
+	"github.com/codecrafters-io/shell-starter-go/app/parser"
 	"github.com/codecrafters-io/shell-starter-go/app/utils"
 )
 
 type GenericCommand struct {
 	Executable string
 	FullPath   *string
-	Args       []token.Token
+	Args       []parser.Token
 }
 
-func NewGenericCommand(executable string, args []token.Token) *GenericCommand {
+func NewGenericCommand(executable string, args []parser.Token) *GenericCommand {
 	fullPath := utils.FindExecutable(executable)
 	return &GenericCommand{Executable: executable, FullPath: fullPath, Args: args}
 }

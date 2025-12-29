@@ -4,15 +4,15 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/codecrafters-io/shell-starter-go/app/token"
+	"github.com/codecrafters-io/shell-starter-go/app/parser"
 	"github.com/codecrafters-io/shell-starter-go/app/utils"
 )
 
 type TypeCommand struct {
-	argsTokens []token.Token
+	argsTokens []parser.Token
 }
 
-func NewTypeCommand(argsTokens []token.Token) *TypeCommand {
+func NewTypeCommand(argsTokens []parser.Token) *TypeCommand {
 	return &TypeCommand{argsTokens: argsTokens}
 }
 

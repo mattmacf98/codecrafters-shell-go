@@ -4,15 +4,15 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/codecrafters-io/shell-starter-go/app/token"
+	"github.com/codecrafters-io/shell-starter-go/app/parser"
 	"github.com/codecrafters-io/shell-starter-go/app/utils"
 )
 
 type CdCommand struct {
-	argsTokens []token.Token
+	argsTokens []parser.Token
 }
 
-func NewCdCommand(argsTokens []token.Token) *CdCommand {
+func NewCdCommand(argsTokens []parser.Token) *CdCommand {
 	return &CdCommand{argsTokens: argsTokens}
 }
 

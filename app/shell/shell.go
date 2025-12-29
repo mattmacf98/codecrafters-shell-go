@@ -1,13 +1,13 @@
 package shell
 
 import (
-	"bufio"
 	"fmt"
 	"os"
 	"strings"
 
+	"github.com/chzyer/readline"
 	"github.com/codecrafters-io/shell-starter-go/app/command"
-	"github.com/codecrafters-io/shell-starter-go/app/token"
+	"github.com/codecrafters-io/shell-starter-go/app/parser"
 )
 
 type Shell struct {
@@ -28,20 +28,27 @@ func (s *Shell) Run() {
 	}
 }
 
-func (s *Shell) readInput() []token.Token {
-	reader := bufio.NewReader(os.Stdin)
-	input, err := reader.ReadString('\n')
-	if err != nil {
-		return []token.Token{}
-	}
+func (s *Shell) readInput() []parser.Token {
+	completer := readline.NewPrefixCompleter(
+		readline.PcItem("echo"),
+		readline.PcItem("exit"),
+		readline.PcItem("cd"),
+		readline.PcItem("pwd"),
+		readline.PcItem("type"),
+	)
+	rl, _ := readline.NewEx(&readline.Config{
+		Prompt:       "$ ",
+		AutoComplete: completer,
+	})
+	input, _ := rl.Readline()
 	input = strings.ReplaceAll(input, "\n", "")
 	input = strings.ReplaceAll(input, "\r", "")
 
-	tokenParser := token.NewTokenParser(input)
+	tokenParser := parser.NewTokenParser(input)
 	return tokenParser.GetTokens()
 }
 
-func (s *Shell) eval(tokens []token.Token) string {
+func (s *Shell) eval(tokens []parser.Token) string {
 	commandToken := tokens[0]
 	argTokens := tokens[1:]
 
@@ -51,21 +58,21 @@ func (s *Shell) eval(tokens []token.Token) string {
 	stdErrAppendIndex := -1
 	for i, tok := range tokens {
 		switch tok.Type {
-		case token.STD_OUT_REDIRECT:
+		case parser.STD_OUT_REDIRECT:
 			stdOutRedirectIndex = i
-		case token.STD_ERR_REDIRECT:
+		case parser.STD_ERR_REDIRECT:
 			stdErrRedirectIndex = i
-		case token.STD_OUT_APPEND:
+		case parser.STD_OUT_APPEND:
 			stdOutAppendIndex = i
-		case token.STD_ERR_APPEND:
+		case parser.STD_ERR_APPEND:
 			stdErrAppendIndex = i
 		}
 	}
 
-	var stdOutRedirectPathToken *token.Token = nil
-	var stdErrRedirectPathToken *token.Token = nil
-	var stdOutAppendPathToken *token.Token = nil
-	var stdErrAppendPathToken *token.Token = nil
+	var stdOutRedirectPathToken *parser.Token = nil
+	var stdErrRedirectPathToken *parser.Token = nil
+	var stdOutAppendPathToken *parser.Token = nil
+	var stdErrAppendPathToken *parser.Token = nil
 	if stdOutRedirectIndex != -1 {
 		stdOutRedirectPathToken = &tokens[stdOutRedirectIndex+1]
 		argTokens = tokens[1:stdOutRedirectIndex]
