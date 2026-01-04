@@ -49,3 +49,26 @@ func GetHomeDirectory() string {
 	}
 	return home
 }
+
+func GetLCS(words []string) string {
+	if len(words) == 0 {
+		return ""
+	}
+	if len(words) == 1 {
+		return words[0]
+	}
+
+	firstWord := words[0]
+	restWords := words[1:]
+
+	LCS := ""
+	for i := 0; i < len(firstWord); i++ {
+		for _, word := range restWords {
+			if word[i] != firstWord[i] {
+				return LCS
+			}
+		}
+		LCS += string(firstWord[i])
+	}
+	return LCS
+}

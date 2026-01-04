@@ -67,6 +67,7 @@ inputLoop:
 		case '\x03':
 			os.Exit(1)
 		case '\t':
+			b[0] = 0
 			autocompleteCandidates := []string{}
 			for _, key := range r.autocompleteCommands {
 				if strings.HasPrefix(key, input) {
@@ -81,16 +82,19 @@ inputLoop:
 
 			sort.Strings(autocompleteCandidates)
 
-			b[0] = 0
-			if len(r.lastStdout) > 0 && r.lastStdout[0] == '\x07' {
+			LCS := utils.GetLCS(autocompleteCandidates)
+			inputSoFar := strings.TrimSpace(input)
+			if len(r.lastStdout) > 0 && r.lastStdout[0] == '\x07' && LCS == inputSoFar {
 				commandsMessage := strings.TrimSpace(strings.Join(autocompleteCandidates, "  "))
 				r.writeToStdout([]byte("\r\n"))
 				r.writeToStdout([]byte(commandsMessage))
 				r.writeToStdout([]byte("\r\n"))
 				r.writeToStdout([]byte("$ " + strings.TrimSpace(input)))
-			} else {
-				r.writeToStdout([]byte("\x07"))
+			} else if LCS != inputSoFar && LCS != "" {
+				r.writeToStdout([]byte(LCS[len(input):]))
+				input = LCS
 			}
+			r.writeToStdout([]byte("\x07"))
 		default:
 			r.writeToStdout(b)
 		}

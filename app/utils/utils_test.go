@@ -34,3 +34,11 @@ func TestGetExecutablesInPath(t *testing.T) {
 	}
 	os.RemoveAll("/tmp/fake_executables")
 }
+
+func TestGetLCS(t *testing.T) {
+	words := []string{"hello", "hell", "help"}
+	LCS := GetLCS(words)
+	if LCS != "hel" {
+		t.Errorf("expected LCS to be hel, got %s", LCS)
+	}
+}
