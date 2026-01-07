@@ -1,15 +1,19 @@
 package command
 
-import "os"
+import (
+	"os"
+)
 
-type ExitCommand struct {
+type Exit struct {
+	StandardIO
 }
 
-func NewExitCommand() *ExitCommand {
-	return &ExitCommand{}
-}
+func (e *Exit) Execute() error {
+	e.ensureDefaults()
 
-func (c *ExitCommand) Execute() CommandResult {
 	os.Exit(0)
-	return CommandResult{}
+	return nil
+}
+func (e *Exit) GetType() string {
+	return "exit is a shell builtin"
 }

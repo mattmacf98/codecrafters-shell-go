@@ -5,14 +5,22 @@ import (
 	"os"
 )
 
-type PwdCommand struct {
+type Pwd struct {
+	StandardIO
+	Args []string
 }
 
-func NewPwdCommand() *PwdCommand {
-	return &PwdCommand{}
-}
+func (p *Pwd) Execute() error {
+	p.ensureDefaults()
 
-func (c *PwdCommand) Execute() CommandResult {
-	dir, _ := os.Getwd()
-	return CommandResult{StdOut: fmt.Sprintf("%s\n", dir)}
+	dir, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintln(p.stderr, "Error retrieving current directory:", err)
+		return err
+	}
+	fmt.Fprintln(p.stdout, dir)
+	return nil
+}
+func (p *Pwd) GetType() string {
+	return "pwd is a shell builtin"
 }

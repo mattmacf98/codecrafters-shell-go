@@ -2,30 +2,23 @@ package command
 
 import (
 	"fmt"
-	"slices"
-
-	"github.com/codecrafters-io/shell-starter-go/app/parser"
-	"github.com/codecrafters-io/shell-starter-go/app/utils"
 )
 
-type TypeCommand struct {
-	argsTokens []parser.Token
+type Type struct {
+	StandardIO
+	Args []string
 }
 
-func NewTypeCommand(argsTokens []parser.Token) *TypeCommand {
-	return &TypeCommand{argsTokens: argsTokens}
-}
+func (t *Type) Execute() error {
+	t.ensureDefaults()
 
-func (c *TypeCommand) Execute() CommandResult {
-	commandToken := c.argsTokens[0]
-	if slices.Contains(builtinCommands, commandToken.Content) {
-		return CommandResult{StdOut: fmt.Sprintf("%s is a shell builtin\n", commandToken.Content)}
-	} else {
-		fullPath := utils.FindExecutable(commandToken.Content)
-		if fullPath != nil {
-			return CommandResult{StdOut: fmt.Sprintf("%s is %s\n", commandToken.Content, *fullPath)}
-		} else {
-			return CommandResult{StdErr: fmt.Sprintf("%s: not found\n", commandToken.Content)}
-		}
+	command := CreateCommand(t.Args)
+	if command != nil {
+		fmt.Fprintln(t.stdout, command.GetType())
 	}
+
+	return nil
+}
+func (t *Type) GetType() string {
+	return "type is a shell builtin"
 }

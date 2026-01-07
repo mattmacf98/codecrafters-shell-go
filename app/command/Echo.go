@@ -3,22 +3,19 @@ package command
 import (
 	"fmt"
 	"strings"
-
-	"github.com/codecrafters-io/shell-starter-go/app/parser"
 )
 
-type EchoCommand struct {
-	Messages []parser.Token
+type Echo struct {
+	StandardIO
+	Args []string
 }
 
-func NewEchoCommand(messages []parser.Token) *EchoCommand {
-	return &EchoCommand{Messages: messages}
-}
+func (e *Echo) Execute() error {
+	e.ensureDefaults()
 
-func (c *EchoCommand) Execute() CommandResult {
-	result := ""
-	for _, message := range c.Messages {
-		result += message.Content + " "
-	}
-	return CommandResult{StdOut: fmt.Sprintf("%s\n", strings.TrimSpace(result))}
+	fmt.Fprintln(e.stdout, strings.Join(e.Args, " "))
+	return nil
+}
+func (e *Echo) GetType() string {
+	return "echo is a shell builtin"
 }
