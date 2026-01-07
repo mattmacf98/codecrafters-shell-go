@@ -4,92 +4,36 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"strings"
 	"sync"
 
 	"github.com/codecrafters-io/shell-starter-go/app/command"
 	"github.com/codecrafters-io/shell-starter-go/app/shellIo"
+	"github.com/codecrafters-io/shell-starter-go/app/utils"
 )
 
-// Splits the input string by pipes, taking care to ignore pipes within quotes.
-func splitByPipe(input string) []string {
-	var commands []string
-	var current strings.Builder
-	inQuote := false
-	inDoubleQuote := false
-
-	for i := 0; i < len(input); i++ {
-		char := input[i]
-		if char == '\'' && !inDoubleQuote {
-			inQuote = !inQuote
-		} else if char == '"' && !inQuote {
-			inDoubleQuote = !inDoubleQuote
-		}
-
-		if char == '|' && !inQuote && !inDoubleQuote {
-			if current.Len() > 0 {
-				commands = append(commands, strings.TrimSpace(current.String()))
-				current.Reset()
-			}
-		} else {
-			current.WriteByte(char)
-		}
-	}
-	if current.Len() > 0 {
-		commands = append(commands, strings.TrimSpace(current.String()))
-	}
-	return commands
+type Shell struct {
 }
 
-// Returns a fully configured Commander, ready to run
-func parseCommand(input string) command.ShellCommand {
-	// tokenize handles parsing ">", ">>", etc.
-	tokens, stdoutPath, appendStdout, stderrPath, appendStderr := tokenize(input)
+func NewShell() *Shell {
+	return &Shell{}
+}
 
-	cmd := command.CreateCommand(tokens)
-	if cmd == nil {
-		return nil
+func (s *Shell) Run() {
+	for {
+		fmt.Print("$ ")
+		input := s.readInput()
+		executePipeline(input)
 	}
+}
 
-	// Handle STDOUT Redirection
-	if stdoutPath != "" {
-		flags := os.O_RDWR | os.O_CREATE
-		if appendStdout {
-			flags |= os.O_APPEND
-		} else {
-			flags |= os.O_TRUNC
-		}
-		f, err := os.OpenFile(stdoutPath, flags, 0644)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "Error opening stdout file:", err)
-			return nil
-		}
-		cmd.SetStdout(f)
-		cmd.SetStdoutRedirected(true)
-	}
-
-	// Handle STDERR Redirection
-	if stderrPath != "" {
-		flags := os.O_RDWR | os.O_CREATE
-		if appendStderr {
-			flags |= os.O_APPEND
-		} else {
-			flags |= os.O_TRUNC
-		}
-		f, err := os.OpenFile(stderrPath, flags, 0644)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "Error opening stderr file:", err)
-			return nil
-		}
-		cmd.SetStderr(f)
-		cmd.SetStderrRedirected(true)
-	}
-
-	return cmd
+func (s *Shell) readInput() string {
+	inputReader := shellIo.NewInputReader()
+	input := inputReader.Read()
+	return input
 }
 
 func executePipeline(rawInput string) {
-	rawCommands := splitByPipe(rawInput)
+	rawCommands := utils.SplitByPipe(rawInput)
 	if len(rawCommands) == 0 {
 		return
 	}
@@ -97,7 +41,7 @@ func executePipeline(rawInput string) {
 	// Parse all commands
 	var commands []command.ShellCommand
 	for _, rawCmd := range rawCommands {
-		cmd := parseCommand(rawCmd)
+		cmd := command.ParseCommand(rawCmd)
 		if cmd == nil {
 			return
 		}
@@ -165,128 +109,4 @@ func executePipeline(rawInput string) {
 	}
 
 	wg.Wait()
-}
-
-func tokenize(input string) ([]string, string, bool, string, bool) {
-	// Return values
-	var args []string
-	var stdout string
-	var appendStdout bool
-	var stderr string
-	var appendStderr bool
-
-	// Intermediate storage for the raw split
-	var rawTokens []string
-
-	// Use strings.Builder for efficient concatenation
-	var currentToken strings.Builder
-
-	inQuotes := false
-	inBigQuotes := false
-
-	// --- PHASE 1: Lexical Analysis (Split by spaces, handle quotes) ---
-	for i := 0; i < len(input); i++ {
-		char := input[i]
-
-		if char == '\\' {
-			if i+1 < len(input) {
-				if inQuotes {
-					currentToken.WriteByte(char)
-				}
-				if inBigQuotes {
-					next := input[i+1]
-					if next != '"' && next != '\\' && next != '`' && next != '$' && next != '\n' {
-						currentToken.WriteByte(char)
-					}
-				}
-				currentToken.WriteByte(input[i+1])
-				i++
-			} else {
-				currentToken.WriteByte(char)
-			}
-			continue
-		}
-
-		if char == '"' && !inQuotes {
-			inBigQuotes = !inBigQuotes
-			continue
-		} else if char == '\'' && !inBigQuotes {
-			inQuotes = !inQuotes
-			continue
-		}
-
-		if char == ' ' && !inQuotes && !inBigQuotes {
-			if currentToken.Len() > 0 {
-				rawTokens = append(rawTokens, currentToken.String())
-				currentToken.Reset()
-			}
-		} else {
-			currentToken.WriteByte(char)
-		}
-	}
-
-	// Capture the final token if it exists
-	if currentToken.Len() > 0 {
-		rawTokens = append(rawTokens, currentToken.String())
-	}
-
-	// --- PHASE 2: Redirection Processing ---
-	// Iterate through rawTokens. If we see a redirection symbol,
-	// consume the NEXT token as the file, and do NOT add to args.
-	for i := 0; i < len(rawTokens); i++ {
-		token := rawTokens[i]
-
-		switch token {
-		case "1>", ">":
-			if i+1 < len(rawTokens) {
-				stdout = rawTokens[i+1]
-				appendStdout = false
-				i++ // Skip the filename so it isn't added to args
-			}
-		case ">>", "1>>":
-			if i+1 < len(rawTokens) {
-				stdout = rawTokens[i+1]
-				appendStdout = true
-				i++
-			}
-		case "2>":
-			if i+1 < len(rawTokens) {
-				stderr = rawTokens[i+1]
-				appendStderr = false
-				i++
-			}
-		case "2>>":
-			if i+1 < len(rawTokens) {
-				stderr = rawTokens[i+1]
-				appendStderr = true
-				i++
-			}
-		default:
-			// If it's not a redirection operator or file, it's a command argument
-			args = append(args, token)
-		}
-	}
-
-	return args, stdout, appendStdout, stderr, appendStderr
-}
-
-type Shell struct {
-}
-
-func NewShell() *Shell {
-	return &Shell{}
-}
-
-func (s *Shell) Run() {
-	for {
-		fmt.Print("$ ")
-		input := s.readInput()
-		executePipeline(input)
-	}
-}
-
-func (s *Shell) readInput() string {
-	inputReader := shellIo.NewInputReader()
-	input := inputReader.Read()
-	return input
 }
