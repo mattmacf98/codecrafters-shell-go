@@ -9,10 +9,10 @@ type Type struct {
 	Args []string
 }
 
-func (t *Type) Execute() error {
+func (t *Type) Execute(history []string) error {
 	t.ensureDefaults()
 
-	command := CreateCommand(t.Args)
+	command := CreateCommand(t.Args, history)
 	if command != nil {
 		fmt.Fprintln(t.stdout, command.GetType())
 	}

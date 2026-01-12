@@ -20,7 +20,7 @@ func TestEcho_HappyPath(t *testing.T) {
 	echo := &Echo{Args: []string{"hello", "world"}}
 	echo.SetStdout(&stdout)
 
-	err := echo.Execute()
+	err := echo.Execute([]string{})
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -35,7 +35,7 @@ func TestEcho_EmptyArgs(t *testing.T) {
 	echo := &Echo{Args: []string{}}
 	echo.SetStdout(&stdout)
 
-	err := echo.Execute()
+	err := echo.Execute([]string{})
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -66,7 +66,7 @@ func TestCd_HappyPath(t *testing.T) {
 	cd := &Cd{Args: []string{tempDir}}
 	cd.SetStderr(&stderr)
 
-	err := cd.Execute()
+	err := cd.Execute([]string{})
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -89,7 +89,7 @@ func TestCd_FailPath_NonExistentDir(t *testing.T) {
 	cd := &Cd{Args: []string{"/nonexistent/path/that/does/not/exist"}}
 	cd.SetStderr(&stderr)
 
-	err := cd.Execute()
+	err := cd.Execute([]string{})
 
 	if err != nil {
 		t.Fatalf("expected no error (cd handles internally), got %v", err)
@@ -107,7 +107,7 @@ func TestCd_HomeDirectory(t *testing.T) {
 	cd := &Cd{Args: []string{"~"}}
 	cd.SetStderr(&stderr)
 
-	err := cd.Execute()
+	err := cd.Execute([]string{})
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -137,7 +137,7 @@ func TestPwd_HappyPath(t *testing.T) {
 	pwd := &Pwd{}
 	pwd.SetStdout(&stdout)
 
-	err := pwd.Execute()
+	err := pwd.Execute([]string{})
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -163,7 +163,7 @@ func TestType_HappyPath_Builtin(t *testing.T) {
 	typeCmd := &Type{Args: []string{"echo"}}
 	typeCmd.SetStdout(&stdout)
 
-	err := typeCmd.Execute()
+	err := typeCmd.Execute([]string{})
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -178,7 +178,7 @@ func TestType_FailPath_UnknownCommand(t *testing.T) {
 	typeCmd := &Type{Args: []string{"nonexistentcommand123456"}}
 	typeCmd.SetStdout(&stdout)
 
-	err := typeCmd.Execute()
+	err := typeCmd.Execute([]string{})
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -203,7 +203,7 @@ func TestExecutable_HappyPath_NonBuiltin(t *testing.T) {
 	exec := &Executable{Executable: "ls", Args: []string{}}
 	exec.SetStdout(&stdout)
 
-	err := exec.Execute()
+	err := exec.Execute([]string{})
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -219,7 +219,7 @@ func TestExecutable_FailPath_CommandNotFound(t *testing.T) {
 	exec := &Executable{Executable: "nonexistentcommand123456", Args: []string{}}
 	exec.SetStderr(&stderr)
 
-	err := exec.Execute()
+	err := exec.Execute([]string{})
 
 	if err != nil {
 		t.Fatalf("expected no error (handled internally), got %v", err)
@@ -232,7 +232,7 @@ func TestExecutable_FailPath_CommandNotFound(t *testing.T) {
 // ==================== CreateCommand Tests ====================
 
 func TestCreateCommand_Echo(t *testing.T) {
-	cmd := CreateCommand([]string{"echo", "hello"})
+	cmd := CreateCommand([]string{"echo", "hello"}, []string{})
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -242,7 +242,7 @@ func TestCreateCommand_Echo(t *testing.T) {
 }
 
 func TestCreateCommand_Cd(t *testing.T) {
-	cmd := CreateCommand([]string{"cd", "/tmp"})
+	cmd := CreateCommand([]string{"cd", "/tmp"}, []string{})
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -252,7 +252,7 @@ func TestCreateCommand_Cd(t *testing.T) {
 }
 
 func TestCreateCommand_Pwd(t *testing.T) {
-	cmd := CreateCommand([]string{"pwd"})
+	cmd := CreateCommand([]string{"pwd"}, []string{})
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -262,7 +262,7 @@ func TestCreateCommand_Pwd(t *testing.T) {
 }
 
 func TestCreateCommand_Type(t *testing.T) {
-	cmd := CreateCommand([]string{"type", "echo"})
+	cmd := CreateCommand([]string{"type", "echo"}, []string{})
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -272,7 +272,7 @@ func TestCreateCommand_Type(t *testing.T) {
 }
 
 func TestCreateCommand_Exit(t *testing.T) {
-	cmd := CreateCommand([]string{"exit"})
+	cmd := CreateCommand([]string{"exit"}, []string{})
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -282,7 +282,7 @@ func TestCreateCommand_Exit(t *testing.T) {
 }
 
 func TestCreateCommand_Executable(t *testing.T) {
-	cmd := CreateCommand([]string{"ls", "-la"})
+	cmd := CreateCommand([]string{"ls", "-la"}, []string{})
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -292,7 +292,7 @@ func TestCreateCommand_Executable(t *testing.T) {
 }
 
 func TestCreateCommand_EmptyArgs(t *testing.T) {
-	cmd := CreateCommand([]string{})
+	cmd := CreateCommand([]string{}, []string{})
 	if cmd != nil {
 		t.Errorf("expected nil for empty args, got %T", cmd)
 	}

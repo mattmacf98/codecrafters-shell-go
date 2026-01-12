@@ -13,7 +13,7 @@ type Executable struct {
 	Args       []string
 }
 
-func (u *Executable) Execute() error {
+func (u *Executable) Execute(history []string) error {
 	u.ensureDefaults()
 
 	// 1. LookPath checks if the command exists in PATH

@@ -10,7 +10,7 @@ type Echo struct {
 	Args []string
 }
 
-func (e *Echo) Execute() error {
+func (e *Echo) Execute(history []string) error {
 	e.ensureDefaults()
 
 	fmt.Fprintln(e.stdout, strings.Join(e.Args, " "))

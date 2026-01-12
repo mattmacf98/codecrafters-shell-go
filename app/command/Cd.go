@@ -19,7 +19,7 @@ func (c *Cd) DirExists(path string) bool {
 	return err == nil && info.IsDir()
 }
 
-func (c *Cd) Execute() error {
+func (c *Cd) Execute(history []string) error {
 	c.ensureDefaults()
 
 	// No path specified, return without changing directory

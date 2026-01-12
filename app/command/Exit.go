@@ -8,7 +8,7 @@ type Exit struct {
 	StandardIO
 }
 
-func (e *Exit) Execute() error {
+func (e *Exit) Execute(history []string) error {
 	e.ensureDefaults()
 
 	os.Exit(0)

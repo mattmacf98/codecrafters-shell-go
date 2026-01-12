@@ -12,17 +12,18 @@ import (
 )
 
 type Shell struct {
+	history []string
 }
 
 func NewShell() *Shell {
-	return &Shell{}
+	return &Shell{history: []string{}}
 }
 
 func (s *Shell) Run() {
 	for {
 		fmt.Print("$ ")
 		input := s.readInput()
-		executePipeline(input)
+		s.executePipeline(input)
 	}
 }
 
@@ -32,7 +33,7 @@ func (s *Shell) readInput() string {
 	return input
 }
 
-func executePipeline(rawInput string) {
+func (s *Shell) executePipeline(rawInput string) {
 	rawCommands := utils.SplitByPipe(rawInput)
 	if len(rawCommands) == 0 {
 		return
@@ -41,10 +42,11 @@ func executePipeline(rawInput string) {
 	// Parse all commands
 	var commands []command.ShellCommand
 	for _, rawCmd := range rawCommands {
-		cmd := command.ParseCommand(rawCmd)
+		cmd := command.ParseCommand(rawCmd, s.history)
 		if cmd == nil {
 			return
 		}
+		s.history = append(s.history, rawCmd)
 		commands = append(commands, cmd)
 	}
 
@@ -99,7 +101,7 @@ func executePipeline(rawInput string) {
 		wg.Add(1)
 		go func(c command.ShellCommand, w *os.File) {
 			defer wg.Done()
-			c.Execute()
+			c.Execute(s.history)
 
 			// Close the pipe writer so the NEXT command stops waiting for input.
 			if w != nil {
