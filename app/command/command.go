@@ -36,6 +36,8 @@ func CreateCommand(args []string) ShellCommand {
 		return &Type{StandardIO: StandardIO{}, Args: args[1:]}
 	case "cd":
 		return &Cd{StandardIO: StandardIO{}, Args: args[1:]}
+	case "history":
+		return &History{StandardIO: StandardIO{}}
 	default:
 		return &Executable{Executable: args[0], Args: args[1:]}
 	}
