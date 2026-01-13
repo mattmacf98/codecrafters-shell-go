@@ -16,6 +16,8 @@ type InputReader struct {
 	//TODO: make this a trie for faster autocomplete
 	autocompleteCommands []string
 	lastStdout           []byte
+	History              []string
+	historyIndex         int
 }
 
 func NewInputReader() *InputReader {
@@ -34,7 +36,12 @@ func NewInputReader() *InputReader {
 		executableCommands = append(executableCommands, exe)
 	}
 
-	return &InputReader{autocompleteCommands: executableCommands}
+	return &InputReader{autocompleteCommands: executableCommands, History: []string{}}
+}
+
+func (r *InputReader) AddHistory(command string) {
+	r.History = append(r.History, command)
+	r.historyIndex = len(r.History) - 1
 }
 
 func (r *InputReader) Read() string {
@@ -63,6 +70,40 @@ inputLoop:
 		case '\r', '\n':
 			r.writeToStdout([]byte("\r\n"))
 			break inputLoop
+		// up arrow (escape sequence: \x1b[A)
+		case 27:
+			b[0] = 0
+			// Read the next two bytes for CSI sequence
+			// Read the next two bytes for arrow key sequences
+			seq := make([]byte, 2)
+			n, err := os.Stdin.Read(seq)
+			if err != nil || n != 2 {
+				continue
+			}
+
+			// Arrow keys: ESC [ A/B/C/D
+			if seq[0] == '[' {
+				switch seq[1] {
+				case 'A': // Up
+					if r.historyIndex >= 0 {
+						for i := 0; i < len(input); i++ {
+							r.writeToStdout([]byte("\b \b"))
+						}
+						input = r.History[r.historyIndex]
+						r.writeToStdout([]byte(input))
+						r.historyIndex--
+					}
+				case 'B': // Down
+					if r.historyIndex < len(r.History)-1 {
+						for i := 0; i < len(input); i++ {
+							r.writeToStdout([]byte("\b \b"))
+						}
+						input = r.History[r.historyIndex]
+						r.writeToStdout([]byte(input))
+						r.historyIndex++
+					}
+				}
+			}
 		// ctrl+c
 		case '\x03':
 			os.Exit(1)
