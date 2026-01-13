@@ -41,7 +41,7 @@ func NewInputReader() *InputReader {
 
 func (r *InputReader) AddHistory(command string) {
 	r.History = append(r.History, command)
-	r.historyIndex = len(r.History) - 1
+	r.historyIndex = len(r.History)
 }
 
 func (r *InputReader) Read() string {
@@ -85,11 +85,11 @@ inputLoop:
 			if seq[0] == '[' {
 				switch seq[1] {
 				case 'A': // Up
-					if r.historyIndex >= 0 {
+					if r.historyIndex > 0 {
 						for i := 0; i < len(input); i++ {
 							r.writeToStdout([]byte("\b \b"))
 						}
-						input = r.History[r.historyIndex]
+						input = r.History[r.historyIndex-1]
 						r.writeToStdout([]byte(input))
 						r.historyIndex--
 					}
@@ -98,7 +98,7 @@ inputLoop:
 						for i := 0; i < len(input); i++ {
 							r.writeToStdout([]byte("\b \b"))
 						}
-						input = r.History[r.historyIndex]
+						input = r.History[r.historyIndex+1]
 						r.writeToStdout([]byte(input))
 						r.historyIndex++
 					}
