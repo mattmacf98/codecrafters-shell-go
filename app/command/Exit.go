@@ -13,7 +13,15 @@ type Exit struct {
 func (e *Exit) Execute(inputReader *shellIo.InputReader) error {
 	e.ensureDefaults()
 
-	// inputReader.AppendHistoryToFile(os.Getenv("HISTFILE"))
+	histFile := os.Getenv("HISTFILE")
+	if histFile != "" {
+		if _, err := os.Stat(histFile); os.IsNotExist(err) {
+			inputReader.WriteHistoryToFile(os.Getenv("HISTFILE"))
+		} else {
+			inputReader.AppendHistoryToFile(os.Getenv("HISTFILE"))
+		}
+	}
+
 	os.Exit(0)
 	return nil
 }
