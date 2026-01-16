@@ -3,6 +3,8 @@ package command
 import (
 	"fmt"
 	"os"
+
+	"github.com/codecrafters-io/shell-starter-go/app/shellIo"
 )
 
 type Pwd struct {
@@ -10,7 +12,7 @@ type Pwd struct {
 	Args []string
 }
 
-func (p *Pwd) Execute(history []string) error {
+func (p *Pwd) Execute(inputReader *shellIo.InputReader) error {
 	p.ensureDefaults()
 
 	dir, err := os.Getwd()

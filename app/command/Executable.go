@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os/exec"
 
+	"github.com/codecrafters-io/shell-starter-go/app/shellIo"
 	"github.com/codecrafters-io/shell-starter-go/app/utils"
 )
 
@@ -13,7 +14,7 @@ type Executable struct {
 	Args       []string
 }
 
-func (u *Executable) Execute(history []string) error {
+func (u *Executable) Execute(inputReader *shellIo.InputReader) error {
 	u.ensureDefaults()
 
 	// 1. LookPath checks if the command exists in PATH

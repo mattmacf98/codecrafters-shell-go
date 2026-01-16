@@ -41,7 +41,7 @@ func (s *Shell) executePipeline(rawInput string) {
 	// Parse all commands
 	var commands []command.ShellCommand
 	for _, rawCmd := range rawCommands {
-		cmd := command.ParseCommand(rawCmd, s.inputReader.History)
+		cmd := command.ParseCommand(rawCmd, s.inputReader)
 		if cmd == nil {
 			return
 		}
@@ -100,7 +100,7 @@ func (s *Shell) executePipeline(rawInput string) {
 		wg.Add(1)
 		go func(c command.ShellCommand, w *os.File) {
 			defer wg.Done()
-			c.Execute(s.inputReader.History)
+			c.Execute(s.inputReader)
 
 			// Close the pipe writer so the NEXT command stops waiting for input.
 			if w != nil {

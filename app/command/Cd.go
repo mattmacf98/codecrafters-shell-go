@@ -3,6 +3,8 @@ package command
 import (
 	"fmt"
 	"os"
+
+	"github.com/codecrafters-io/shell-starter-go/app/shellIo"
 )
 
 type Cd struct {
@@ -19,7 +21,7 @@ func (c *Cd) DirExists(path string) bool {
 	return err == nil && info.IsDir()
 }
 
-func (c *Cd) Execute(history []string) error {
+func (c *Cd) Execute(inputReader *shellIo.InputReader) error {
 	c.ensureDefaults()
 
 	// No path specified, return without changing directory

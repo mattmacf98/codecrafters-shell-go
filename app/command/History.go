@@ -2,7 +2,11 @@ package command
 
 import (
 	"fmt"
+	"os"
 	"strconv"
+	"strings"
+
+	"github.com/codecrafters-io/shell-starter-go/app/shellIo"
 )
 
 type History struct {
@@ -10,15 +14,31 @@ type History struct {
 	Args []string
 }
 
-func (h *History) Execute(history []string) error {
+func (h *History) Execute(inputReader *shellIo.InputReader) error {
 	h.ensureDefaults()
-	count := len(history)
+	count := len(inputReader.History)
 	if len(h.Args) > 0 {
-		count, _ = strconv.Atoi(h.Args[0])
+		if h.Args[0] == "-r" {
+			filePath := h.Args[1]
+			data, err := os.ReadFile(filePath)
+			if err != nil {
+				return fmt.Errorf("failed to read file: %v", err)
+			}
+			for _, line := range strings.Split(string(data), "\n") {
+				if line == "" {
+					continue
+				}
+				inputReader.History = append(inputReader.History, line)
+			}
+			return nil
+		} else {
+			count, _ = strconv.Atoi(h.Args[0])
+		}
 	}
+
 	for i := 0; i < count; i++ {
-		index := len(history) - count + i
-		fmt.Fprintf(h.stdout, "  %d  %s\n", index+1, history[index])
+		index := len(inputReader.History) - count + i
+		fmt.Fprintf(h.stdout, "  %d  %s\n", index+1, inputReader.History[index])
 	}
 
 	return nil

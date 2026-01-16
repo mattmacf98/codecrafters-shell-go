@@ -3,6 +3,8 @@ package command
 import (
 	"fmt"
 	"strings"
+
+	"github.com/codecrafters-io/shell-starter-go/app/shellIo"
 )
 
 type Echo struct {
@@ -10,7 +12,7 @@ type Echo struct {
 	Args []string
 }
 
-func (e *Echo) Execute(history []string) error {
+func (e *Echo) Execute(inputReader *shellIo.InputReader) error {
 	e.ensureDefaults()
 
 	fmt.Fprintln(e.stdout, strings.Join(e.Args, " "))

@@ -2,6 +2,8 @@ package command
 
 import (
 	"fmt"
+
+	"github.com/codecrafters-io/shell-starter-go/app/shellIo"
 )
 
 type Type struct {
@@ -9,10 +11,10 @@ type Type struct {
 	Args []string
 }
 
-func (t *Type) Execute(history []string) error {
+func (t *Type) Execute(inputReader *shellIo.InputReader) error {
 	t.ensureDefaults()
 
-	command := CreateCommand(t.Args, history)
+	command := CreateCommand(t.Args, inputReader)
 	if command != nil {
 		fmt.Fprintln(t.stdout, command.GetType())
 	}

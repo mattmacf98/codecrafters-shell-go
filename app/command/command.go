@@ -5,11 +5,12 @@ import (
 	"io"
 	"os"
 
+	"github.com/codecrafters-io/shell-starter-go/app/shellIo"
 	"github.com/codecrafters-io/shell-starter-go/app/utils"
 )
 
 type ShellCommand interface {
-	Execute(history []string) error
+	Execute(inputReader *shellIo.InputReader) error
 	GetType() string
 	SetStdin(io.Reader)
 	SetStdout(io.Writer)
@@ -20,7 +21,7 @@ type ShellCommand interface {
 	GetStderrRedirected() bool
 }
 
-func CreateCommand(args []string, history []string) ShellCommand {
+func CreateCommand(args []string, inputReader *shellIo.InputReader) ShellCommand {
 	if len(args) == 0 {
 		return nil
 	}
@@ -43,11 +44,11 @@ func CreateCommand(args []string, history []string) ShellCommand {
 	}
 }
 
-func ParseCommand(input string, history []string) ShellCommand {
+func ParseCommand(input string, inputReader *shellIo.InputReader) ShellCommand {
 	// tokenize handles parsing ">", ">>", etc.
 	tokens, stdoutPath, appendStdout, stderrPath, appendStderr := utils.Tokenize(input)
 
-	cmd := CreateCommand(tokens, history)
+	cmd := CreateCommand(tokens, inputReader)
 	if cmd == nil {
 		return nil
 	}

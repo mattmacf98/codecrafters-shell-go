@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/codecrafters-io/shell-starter-go/app/shellIo"
 )
 
 // evalSymlinks resolves symlinks in a path (helps with macOS /var -> /private/var)
@@ -20,7 +22,7 @@ func TestEcho_HappyPath(t *testing.T) {
 	echo := &Echo{Args: []string{"hello", "world"}}
 	echo.SetStdout(&stdout)
 
-	err := echo.Execute([]string{})
+	err := echo.Execute(shellIo.NewInputReader())
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -35,7 +37,7 @@ func TestEcho_EmptyArgs(t *testing.T) {
 	echo := &Echo{Args: []string{}}
 	echo.SetStdout(&stdout)
 
-	err := echo.Execute([]string{})
+	err := echo.Execute(shellIo.NewInputReader())
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -66,7 +68,7 @@ func TestCd_HappyPath(t *testing.T) {
 	cd := &Cd{Args: []string{tempDir}}
 	cd.SetStderr(&stderr)
 
-	err := cd.Execute([]string{})
+	err := cd.Execute(shellIo.NewInputReader())
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -89,7 +91,7 @@ func TestCd_FailPath_NonExistentDir(t *testing.T) {
 	cd := &Cd{Args: []string{"/nonexistent/path/that/does/not/exist"}}
 	cd.SetStderr(&stderr)
 
-	err := cd.Execute([]string{})
+	err := cd.Execute(shellIo.NewInputReader())
 
 	if err != nil {
 		t.Fatalf("expected no error (cd handles internally), got %v", err)
@@ -107,7 +109,7 @@ func TestCd_HomeDirectory(t *testing.T) {
 	cd := &Cd{Args: []string{"~"}}
 	cd.SetStderr(&stderr)
 
-	err := cd.Execute([]string{})
+	err := cd.Execute(shellIo.NewInputReader())
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -137,7 +139,7 @@ func TestPwd_HappyPath(t *testing.T) {
 	pwd := &Pwd{}
 	pwd.SetStdout(&stdout)
 
-	err := pwd.Execute([]string{})
+	err := pwd.Execute(shellIo.NewInputReader())
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -163,7 +165,7 @@ func TestType_HappyPath_Builtin(t *testing.T) {
 	typeCmd := &Type{Args: []string{"echo"}}
 	typeCmd.SetStdout(&stdout)
 
-	err := typeCmd.Execute([]string{})
+	err := typeCmd.Execute(shellIo.NewInputReader())
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -178,7 +180,7 @@ func TestType_FailPath_UnknownCommand(t *testing.T) {
 	typeCmd := &Type{Args: []string{"nonexistentcommand123456"}}
 	typeCmd.SetStdout(&stdout)
 
-	err := typeCmd.Execute([]string{})
+	err := typeCmd.Execute(shellIo.NewInputReader())
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -203,7 +205,7 @@ func TestExecutable_HappyPath_NonBuiltin(t *testing.T) {
 	exec := &Executable{Executable: "ls", Args: []string{}}
 	exec.SetStdout(&stdout)
 
-	err := exec.Execute([]string{})
+	err := exec.Execute(shellIo.NewInputReader())
 
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
@@ -219,7 +221,7 @@ func TestExecutable_FailPath_CommandNotFound(t *testing.T) {
 	exec := &Executable{Executable: "nonexistentcommand123456", Args: []string{}}
 	exec.SetStderr(&stderr)
 
-	err := exec.Execute([]string{})
+	err := exec.Execute(shellIo.NewInputReader())
 
 	if err != nil {
 		t.Fatalf("expected no error (handled internally), got %v", err)
@@ -232,7 +234,7 @@ func TestExecutable_FailPath_CommandNotFound(t *testing.T) {
 // ==================== CreateCommand Tests ====================
 
 func TestCreateCommand_Echo(t *testing.T) {
-	cmd := CreateCommand([]string{"echo", "hello"}, []string{})
+	cmd := CreateCommand([]string{"echo", "hello"}, shellIo.NewInputReader())
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -242,7 +244,7 @@ func TestCreateCommand_Echo(t *testing.T) {
 }
 
 func TestCreateCommand_Cd(t *testing.T) {
-	cmd := CreateCommand([]string{"cd", "/tmp"}, []string{})
+	cmd := CreateCommand([]string{"cd", "/tmp"}, shellIo.NewInputReader())
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -252,7 +254,7 @@ func TestCreateCommand_Cd(t *testing.T) {
 }
 
 func TestCreateCommand_Pwd(t *testing.T) {
-	cmd := CreateCommand([]string{"pwd"}, []string{})
+	cmd := CreateCommand([]string{"pwd"}, shellIo.NewInputReader())
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -262,7 +264,7 @@ func TestCreateCommand_Pwd(t *testing.T) {
 }
 
 func TestCreateCommand_Type(t *testing.T) {
-	cmd := CreateCommand([]string{"type", "echo"}, []string{})
+	cmd := CreateCommand([]string{"type", "echo"}, shellIo.NewInputReader())
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -272,7 +274,7 @@ func TestCreateCommand_Type(t *testing.T) {
 }
 
 func TestCreateCommand_Exit(t *testing.T) {
-	cmd := CreateCommand([]string{"exit"}, []string{})
+	cmd := CreateCommand([]string{"exit"}, shellIo.NewInputReader())
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -282,7 +284,7 @@ func TestCreateCommand_Exit(t *testing.T) {
 }
 
 func TestCreateCommand_Executable(t *testing.T) {
-	cmd := CreateCommand([]string{"ls", "-la"}, []string{})
+	cmd := CreateCommand([]string{"ls", "-la"}, shellIo.NewInputReader())
 	if cmd == nil {
 		t.Fatal("expected command, got nil")
 	}
@@ -292,7 +294,7 @@ func TestCreateCommand_Executable(t *testing.T) {
 }
 
 func TestCreateCommand_EmptyArgs(t *testing.T) {
-	cmd := CreateCommand([]string{}, []string{})
+	cmd := CreateCommand([]string{}, shellIo.NewInputReader())
 	if cmd != nil {
 		t.Errorf("expected nil for empty args, got %T", cmd)
 	}
