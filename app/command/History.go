@@ -31,6 +31,15 @@ func (h *History) Execute(inputReader *shellIo.InputReader) error {
 				inputReader.History = append(inputReader.History, line)
 			}
 			return nil
+		} else if h.Args[0] == "-w" {
+			filePath := h.Args[1]
+			linesToWrite := []byte(strings.Join(inputReader.History, "\n"))
+			linesToWrite = append(linesToWrite, '\n')
+			err := os.WriteFile(filePath, linesToWrite, 0644)
+			if err != nil {
+				return fmt.Errorf("failed to write file: %v", err)
+			}
+			return nil
 		} else {
 			count, _ = strconv.Atoi(h.Args[0])
 		}
