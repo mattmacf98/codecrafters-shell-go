@@ -15,11 +15,7 @@ func (e *Exit) Execute(inputReader *shellIo.InputReader) error {
 
 	histFile := os.Getenv("HISTFILE")
 	if histFile != "" {
-		if _, err := os.Stat(histFile); os.IsNotExist(err) {
-			inputReader.WriteHistoryToFile(os.Getenv("HISTFILE"))
-		} else {
-			inputReader.AppendHistoryToFile(os.Getenv("HISTFILE"))
-		}
+		inputReader.WriteHistoryToFile(histFile)
 	}
 
 	os.Exit(0)
