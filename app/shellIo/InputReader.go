@@ -1,6 +1,7 @@
 package shellIo
 
 import (
+	"fmt"
 	"os"
 	"sort"
 	"strings"
@@ -36,12 +37,62 @@ func NewInputReader() *InputReader {
 		executableCommands = append(executableCommands, exe)
 	}
 
-	return &InputReader{autocompleteCommands: executableCommands, History: []string{}}
+	inputReader := &InputReader{autocompleteCommands: executableCommands, History: []string{}}
+	inputReader.ReadHistoryFromFile(os.Getenv("HISTFILE"))
+	return inputReader
 }
 
 func (r *InputReader) AddHistory(command string) {
 	r.History = append(r.History, command)
 	r.historyIndex = len(r.History)
+}
+
+func (r *InputReader) ClearHistory() {
+	r.History = []string{}
+	r.historyIndex = 0
+}
+
+func (r *InputReader) WriteHistoryToFile(filePath string) error {
+	f, err := os.OpenFile(filePath, os.O_TRUNC|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "history: cannot write to file:", err)
+		return fmt.Errorf("failed to open file: %v", err)
+	}
+	defer f.Close()
+	for _, cmd := range r.History {
+		f.WriteString(cmd)
+		f.WriteString("\n")
+	}
+	return nil
+}
+
+func (r *InputReader) AppendHistoryToFile(filePath string) error {
+	f, err := os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "history: cannot append to file:", err)
+		return fmt.Errorf("failed to open file: %v", err)
+	}
+	defer f.Close()
+	for _, cmd := range r.History {
+		f.WriteString(cmd)
+		f.WriteString("\n")
+	}
+	r.ClearHistory()
+	return nil
+}
+
+func (r *InputReader) ReadHistoryFromFile(filePath string) error {
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		return fmt.Errorf("failed to read file: %v", err)
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if line == "" {
+			continue
+		}
+		r.History = append(r.History, line)
+	}
+	return nil
 }
 
 func (r *InputReader) Read() string {

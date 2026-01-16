@@ -2,9 +2,7 @@ package command
 
 import (
 	"fmt"
-	"os"
 	"strconv"
-	"strings"
 
 	"github.com/codecrafters-io/shell-starter-go/app/shellIo"
 )
@@ -20,24 +18,26 @@ func (h *History) Execute(inputReader *shellIo.InputReader) error {
 	if len(h.Args) > 0 {
 		if h.Args[0] == "-r" {
 			filePath := h.Args[1]
-			data, err := os.ReadFile(filePath)
+			err := inputReader.ReadHistoryFromFile(filePath)
 			if err != nil {
+				fmt.Fprintln(h.stderr, "history: cannot read file:", err)
 				return fmt.Errorf("failed to read file: %v", err)
-			}
-			for _, line := range strings.Split(string(data), "\n") {
-				if line == "" {
-					continue
-				}
-				inputReader.History = append(inputReader.History, line)
 			}
 			return nil
 		} else if h.Args[0] == "-w" {
 			filePath := h.Args[1]
-			linesToWrite := []byte(strings.Join(inputReader.History, "\n"))
-			linesToWrite = append(linesToWrite, '\n')
-			err := os.WriteFile(filePath, linesToWrite, 0644)
+			err := inputReader.WriteHistoryToFile(filePath)
 			if err != nil {
+				fmt.Fprintln(h.stderr, "history: cannot write to file:", err)
 				return fmt.Errorf("failed to write file: %v", err)
+			}
+			return nil
+		} else if h.Args[0] == "-a" {
+			filePath := h.Args[1]
+			err := inputReader.AppendHistoryToFile(filePath)
+			if err != nil {
+				fmt.Fprintln(h.stderr, "history: cannot append to file:", err)
+				return fmt.Errorf("failed to append file: %v", err)
 			}
 			return nil
 		} else {
